@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="ur" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AZ Tailor Management System</title>
+<style>
+:root{--navy:#172554;--blue:#1d4ed8;--bg:#f1f5f9;--ink:#172033;--muted:#64748b;--line:#dbe3ee;--green:#15803d;--red:#b91c1c}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Arial,"Noto Nastaliq Urdu",sans-serif}
+header{background:var(--navy);color:#fff;padding:18px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header h1{font-size:24px;margin:0 0 5px}header p{margin:0;color:#dbeafe}
+.container{max-width:1250px;margin:20px auto;padding:0 14px}
+.panel,.card{background:#fff;border:1px solid var(--line);border-radius:13px;padding:18px;box-shadow:0 2px 8px #0f172a0a}
+.login{max-width:430px;margin:7vh auto}.hidden{display:none!important}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:13px;margin:15px 0}
+.card small{display:block;color:var(--muted);font-size:14px}.card strong{display:block;font-size:27px;color:var(--blue);margin-top:7px}
+nav{display:flex;flex-wrap:wrap;gap:8px;margin:15px 0}
+button{border:0;border-radius:8px;padding:10px 15px;background:var(--blue);color:white;cursor:pointer;font-size:14px}
+button:hover{filter:brightness(.92)}button.secondary{background:#475569}button.danger{background:var(--red)}button.success{background:var(--green)}
+button:disabled{opacity:.55;cursor:not-allowed}
+h2{font-size:21px;margin:0 0 15px}h3{font-size:17px;margin:15px 0 10px}
+label{display:block;font-weight:bold;margin:9px 0 5px}
+input,select,textarea{width:100%;padding:11px;border:1px solid #cbd5e1;border-radius:8px;font-size:15px;background:white;color:var(--ink)}
+textarea{min-height:75px;resize:vertical}
+.formgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:5px 12px}
+.actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:13px}
+.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;margin-top:12px;min-width:650px;background:white}
+th,td{padding:10px;border:1px solid var(--line);text-align:right;white-space:nowrap}th{background:#eaf0f8}
+.note{padding:11px;border-radius:8px;margin:10px 0}.ok{background:#dcfce7;color:#166534}.err{background:#fee2e2;color:#991b1b}.info{background:#dbeafe;color:#1e40af}
+.section{margin-top:14px}.muted{color:var(--muted)}.right{margin-right:auto}
+.printonly{display:none}
+@media(max-width:600px){header h1{font-size:20px}.container{padding:0 9px}.panel{padding:13px}button{padding:10px 12px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.card{padding:13px}.card strong{font-size:22px}}
+@media print{body{background:white}.no-print,header,nav,.actions{display:none!important}.container{max-width:none;margin:0;padding:0}.panel{border:0;box-shadow:none}.printonly{display:block}table{min-width:0}th,td{font-size:12px}}
+</style>
+</head>
+<body>
+<header>
+ <div><h1>AZ TAILOR SHOP</h1><p>مردانہ اور زنانہ ٹیلرنگ مینجمنٹ سسٹم</p></div>
+ <div id="userBar" class="hidden"><span id="userEmail"></span> <button class="secondary" id="logoutBtn">لاگ آؤٹ</button></div>
+</header>
+<main class="container">
+ <section id="loginPanel" class="panel login">
+  <h2>ایڈمن لاگ اِن</h2>
+  <label>ای میل</label><input id="email" type="email" autocomplete="username">
+  <label>پاس ورڈ</label><input id="password" type="password" autocomplete="current-password">
+  <div class="actions"><button id="loginBtn">لاگ اِن کریں</button></div>
+  <div id="loginMsg" aria-live="polite"></div>
+ </section>
+ <section id="app" class="hidden">
+  <div class="grid">
+   <div class="card"><small>کل گاہک</small><strong id="statCustomers">0</strong></div>
+   <div class="card"><small>کل آرڈر</small><strong id="statOrders">0</strong></div>
+   <div class="card"><small>زیرِ تکمیل آرڈر</small><strong id="statPending">0</strong></div>
+   <div class="card"><small>کل بقایا رقم</small><strong id="statBalance">0</strong></div>
+  </div>
+  <nav class="no-print">
+   <button data-page="dashboard">ڈیش بورڈ</button><button data-page="customers">گاہک</button>
+   <button data-page="orders">نیا آرڈر / آرڈرز</button><button data-page="measurements">پیمائش</button><button data-page="payments">ادائیگیاں</button>
+   <button data-page="expenses">اخراجات</button><button data-page="workers">کاریگر</button>
+   <button data-page="reports">رپورٹس</button>
+  </nav>
+  <div id="notice" aria-live="polite"></div>
+
+  <section id="page-dashboard" class="panel page">
+   <h2>مرکزی ڈیش بورڈ</h2>
+   <p>AZ Tailor Shop کے روزمرہ کاروباری ریکارڈ کا خلاصہ۔</p>
+   <div class="grid">
+    <div class="card"><small>آج کی وصولی</small><strong id="todayIncome">0</strong></div>
+    <div class="card"><small>آج کے اخراجات</small><strong id="todayExpense">0</strong></div>
+    <div class="card"><small>مکمل آرڈر</small><strong id="statCompleted">0</strong></div>
+   </div>
+   <h3>حالیہ آرڈرز</h3><div class="tablewrap"><table><thead><tr><th>آرڈر</th><th>گاہک</th><th>قسم</th><th>کل رقم</th><th>بقایا</th><th>حالت</th></tr></thead><tbody id="recentOrders"></tbody></table></div>
+  </section>
+
+  <section id="page-customers" class="panel page hidden">
+   <h2>گاہک کا اندراج</h2>
+   <form id="customerForm">
+    <div class="formgrid">
+     <div><label>گاہک کا نام *</label><input id="cName" required></div>
+     <div><label>موبائل نمبر *</label><input id="cPhone" required placeholder="03XXXXXXXXX"></div>
+     <div><label>ٹیلرنگ کی قسم *</label><select id="cGender" required><option value="">منتخب کریں</option><option>مردانہ</option><option>زنانہ</option></select></div>
+     <div><label>پتہ</label><input id="cAddress"></div>
+    </div>
+    <div class="actions"><button type="submit" id="saveCustomer">گاہک محفوظ کریں</button><button type="reset" class="secondary">صاف کریں</button></div>
+   </form>
+   <h3>گاہکوں کا ریکارڈ</h3><input id="customerSearch" placeholder="نام یا موبائل سے تلاش کریں">
+   <div class="tablewrap"><table><thead><tr><th>نام</th><th>موبائل</th><th>قسم</th><th>پتہ</th><th>عمل</th></tr></thead><tbody id="customerRows"></tbody></table></div>
+  </section>
+
+  <section id="page-orders" class="panel page hidden">
+   <h2>نیا سلائی آرڈر</h2>
+   <form id="orderForm">
+    <div class="formgrid">
+     <div><label>گاہک *</label><select id="oCustomer" required><option value="">پہلے گاہک منتخب کریں</option></select></div>
+     <div><label>لباس کی قسم *</label><select id="oCloth" required><option value="">منتخب کریں</option><option>شلوار قمیض</option><option>پینٹ شرٹ</option><option>ویسٹ کوٹ</option><option>شیروانی</option><option>فراک / سوٹ</option><option>بلاؤز</option><option>دیگر</option></select></div>
+     <div><label>تعداد *</label><input id="oQty" type="number" min="1" value="1" required></div>
+     <div><label>فی سوٹ سلائی (روپے) *</label><input id="oRate" type="number" min="0" step="1" required></div>
+     <div><label>ایڈوانس (روپے)</label><input id="oAdvance" type="number" min="0" step="1" value="0"></div>
+     <div><label>وصولی کی تاریخ *</label><input id="oDelivery" type="date" required></div>
+     <div><label>کاریگر</label><select id="oWorker"><option value="">منتخب نہیں</option></select></div>
+     <div><label>حالت</label><select id="oStatus"><option>نیا</option><option>زیرِ سلائی</option><option>تیار</option><option>حوالہ کردیا</option></select></div>
+    </div>
+    <label>آرڈر کی تفصیل</label><textarea id="oDetails" placeholder="کپڑے، ڈیزائن یا دیگر ہدایات"></textarea>
+    <div class="actions"><button type="submit" id="saveOrderBtn">آرڈر محفوظ کریں</button><button type="reset" class="secondary">صاف کریں</button></div>
+   </form>
+   <h3>آرڈرز کی فہرست</h3><input id="orderSearch" placeholder="آرڈر نمبر یا گاہک تلاش کریں">
+   <div class="tablewrap"><table><thead><tr><th>آرڈر نمبر</th><th>تاریخ</th><th>گاہک</th><th>لباس</th><th>تعداد</th><th>کل</th><th>وصول</th><th>بقایا</th><th>حالت</th><th>عمل</th></tr></thead><tbody id="orderRows"></tbody></table></div>
+  </section>
+
+  <section id="page-measurements" class="panel page hidden">
+   <h2>گاہک کی پیمائش</h2>
+   <form id="measurementForm"><div class="formgrid">
+    <div><label>گاہک منتخب کریں *</label><select id="mCustomer" required><option value="">منتخب کریں</option></select></div>
+    <div><label>پیمائش کی قسم *</label><select id="mType" required><option>مردانہ</option><option>زنانہ</option></select></div>
+    <div><label>قمیض لمبائی</label><input id="mLength" placeholder="انچ"></div><div><label>کندھا</label><input id="mShoulder" placeholder="انچ"></div>
+    <div><label>چھاتی</label><input id="mChest" placeholder="انچ"></div><div><label>کمر</label><input id="mWaist" placeholder="انچ"></div>
+    <div><label>آستین</label><input id="mSleeve" placeholder="انچ"></div><div><label>گلا</label><input id="mNeck" placeholder="انچ"></div>
+    <div><label>شلوار لمبائی</label><input id="mTrouser" placeholder="انچ"></div><div><label>پائنچہ</label><input id="mHem" placeholder="انچ"></div>
+   </div><label>ڈیزائن / اضافی ہدایات</label><textarea id="mNotes"></textarea><div class="actions"><button type="submit">پیمائش محفوظ کریں</button></div></form>
+   <h3>پیمائشوں کا ریکارڈ</h3><div class="tablewrap"><table><thead><tr><th>تاریخ</th><th>گاہک</th><th>قسم</th><th>قمیض لمبائی</th><th>چھاتی</th><th>کمر</th><th>آستین</th><th>عمل</th></tr></thead><tbody id="measurementRows"></tbody></table></div>
+  </section>
+
+  <section id="page-payments" class="panel page hidden">
+   <h2>ادائیگی وصول کریں</h2>
+   <form id="paymentForm"><div class="formgrid">
+    <div><label>آرڈر منتخب کریں *</label><select id="pOrder" required><option value="">منتخب کریں</option></select></div>
+    <div><label>وصول شدہ رقم *</label><input id="pAmount" type="number" min="1" required></div>
+    <div><label>تاریخ</label><input id="pDate" type="date" required></div>
+    <div><label>طریقۂ ادائیگی</label><select id="pMethod"><option>نقد</option><option>بینک</option><option>موبائل والٹ</option><option>دیگر</option></select></div>
+   </div><label>نوٹ</label><input id="pNote"><div class="actions"><button type="submit">ادائیگی محفوظ کریں</button></div></form>
+   <h3>ادائیگیوں کا ریکارڈ</h3><div class="tablewrap"><table><thead><tr><th>تاریخ</th><th>آرڈر</th><th>گاہک</th><th>رقم</th><th>طریقہ</th><th>نوٹ</th></tr></thead><tbody id="paymentRows"></tbody></table></div>
+  </section>
+
+  <section id="page-expenses" class="panel page hidden">
+   <h2>کاروباری اخراجات</h2>
+   <form id="expenseForm"><div class="formgrid">
+    <div><label>اخراجات کی مد *</label><input id="eTitle" required placeholder="مثلاً بجلی، کرایہ، دھاگہ"></div>
+    <div><label>رقم (روپے) *</label><input id="eAmount" type="number" min="1" required></div>
+    <div><label>تاریخ *</label><input id="eDate" type="date" required></div>
+   </div><label>تفصیل</label><input id="eNote"><div class="actions"><button type="submit">اخراجات محفوظ کریں</button></div></form>
+   <h3>اخراجات کی فہرست</h3><div class="tablewrap"><table><thead><tr><th>تاریخ</th><th>مد</th><th>رقم</th><th>تفصیل</th></tr></thead><tbody id="expenseRows"></tbody></table></div>
+  </section>
+
+  <section id="page-workers" class="panel page hidden">
+   <h2>کاریگر / ملازمین</h2>
+   <form id="workerForm"><div class="formgrid"><div><label>نام *</label><input id="wName" required></div><div><label>موبائل</label><input id="wPhone"></div><div><label>کام / مہارت</label><input id="wSkill"></div></div><div class="actions"><button type="submit">کاریگر محفوظ کریں</button></div></form>
+   <div class="tablewrap"><table><thead><tr><th>نام</th><th>موبائل</th><th>مہارت</th></tr></thead><tbody id="workerRows"></tbody></table></div>
+  </section>
+
+  <section id="page-reports" class="panel page hidden">
+   <h2>کاروباری رپورٹ</h2>
+   <div class="formgrid"><div><label>شروع کی تاریخ</label><input id="rFrom" type="date"></div><div><label>آخری تاریخ</label><input id="rTo" type="date"></div></div>
+   <div class="actions no-print"><button id="runReport">رپورٹ دیکھیں</button><button id="printReport" class="secondary">پرنٹ</button></div>
+   <div class="grid"><div class="card"><small>آرڈرز کی کل مالیت</small><strong id="rSales">0</strong></div><div class="card"><small>وصول شدہ رقم</small><strong id="rReceived">0</strong></div><div class="card"><small>اخراجات</small><strong id="rExpenses">0</strong></div><div class="card"><small>باقی بقایا</small><strong id="rBalance">0</strong></div></div>
+   <p id="reportText" class="muted"></p>
+  </section>
+ </section>
+</main>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
+import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
+import { getFirestore, collection, addDoc, onSnapshot, query, orderBy, doc, updateDoc, deleteDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
+import firebaseConfig from "./firebase-config.js";
+
+const appFirebase=initializeApp(firebaseConfig), auth=getAuth(appFirebase), db=getFirestore(appFirebase);
+const $=id=>document.getElementById(id);
+const money=n=>(Number(n)||0).toLocaleString("en-PK");
+const today=()=>new Date().toISOString().slice(0,10);
+$("oDelivery").value=today();$("pDate").value=today();$("eDate").value=today();
+let customers=[],orders=[],payments=[],expenses=[],workers=[],measurements=[],unsubs=[];
+let currentUser=null;
+function notify(msg,type="ok"){const el=$("notice");el.className="note "+type;el.textContent=msg;setTimeout(()=>{if(el.textContent===msg)el.textContent="";},5000)}
+function showPage(name){document.querySelectorAll(".page").forEach(x=>x.classList.add("hidden"));$("page-"+name).classList.remove("hidden")}
+document.querySelectorAll("nav button[data-page]").forEach(b=>b.addEventListener("click",()=>showPage(b.dataset.page)));
+$("loginBtn").addEventListener("click",async()=>{const email=$("email").value.trim(),password=$("password").value;$("loginMsg").textContent="لاگ اِن ہو رہا ہے...";try{await signInWithEmailAndPassword(auth,email,password)}catch(e){$("loginMsg").textContent="لاگ اِن ناکام: "+e.message}});
+$("logoutBtn").addEventListener("click",()=>signOut(auth));
+onAuthStateChanged(auth,user=>{currentUser=user;if(user){$("loginPanel").classList.add("hidden");$("app").classList.remove("hidden");$("userBar").classList.remove("hidden");$("userEmail").textContent=user.email||"";startData()}else{$("loginPanel").classList.remove("hidden");$("app").classList.add("hidden");$("userBar").classList.add("hidden");stopData()}});
+function stopData(){unsubs.forEach(fn=>fn());unsubs=[]}
+function listen(col,sort,callback){const q=query(collection(db,col),orderBy(sort,"desc"));const unsub=onSnapshot(q,s=>callback(s.docs.map(d=>({id:d.id,...d.data()}))),e=>notify("ڈیٹا لوڈ نہیں ہوا: "+e.message,"err"));unsubs.push(unsub)}
+function startData(){stopData();listen("customers","createdAt",v=>{customers=v;renderCustomers();fillSelects();stats()});listen("orders","createdAt",v=>{orders=v;renderOrders();fillSelects();stats();renderRecent()});listen("payments","createdAt",v=>{payments=v;renderPayments();stats()});listen("expenses","createdAt",v=>{expenses=v;renderExpenses();stats()});listen("workers","createdAt",v=>{workers=v;renderWorkers();fillSelects()});listen("measurements","createdAt",v=>{measurements=v;renderMeasurements();fillSelects()})}
+function renderCustomers(){const term=$("customerSearch").value.trim().toLowerCase();$("customerRows").innerHTML="";customers.filter(c=>(c.name||"").toLowerCase().includes(term)||(c.phone||"").includes(term)).forEach(c=>{const tr=document.createElement("tr");[c.name,c.phone,c.gender,c.address||"-"].forEach(v=>{const td=document.createElement("td");td.textContent=v;tr.append(td)});const td=document.createElement("td");const edit=document.createElement("button");edit.textContent="ترمیم";edit.onclick=()=>editCustomer(c);const del=document.createElement("button");del.textContent="حذف";del.className="danger";del.onclick=()=>deleteCustomer(c);td.append(edit,del);tr.append(td);$("customerRows").append(tr)});if(!customers.length)$("customerRows").innerHTML='<tr><td colspan="5">ابھی کوئی گاہک موجود نہیں۔</td></tr>'}
+async function editCustomer(c){const name=prompt("گاہک کا نام",c.name);if(name===null||!name.trim())return;const phone=prompt("موبائل نمبر",c.phone||"");if(phone===null)return;const address=prompt("پتہ",c.address||"");if(address===null)return;try{await updateDoc(doc(db,"customers",c.id),{name:name.trim(),phone:phone.trim(),address:address.trim()});notify("گاہک کا ریکارڈ تبدیل ہوگیا۔")}catch(e){notify(e.message,"err")}}
+async function deleteCustomer(c){if(orders.some(o=>o.customerId===c.id)){notify("اس گاہک کے آرڈرز موجود ہیں؛ پہلے آرڈرز کا ریکارڈ دیکھیں۔","err");return}if(!confirm("کیا واقعی یہ گاہک حذف کرنا ہے؟"))return;try{await deleteDoc(doc(db,"customers",c.id));notify("گاہک حذف ہوگیا۔")}catch(e){notify(e.message,"err")}}
+$("customerSearch").addEventListener("input",renderCustomers);
+$("customerForm").addEventListener("submit",async e=>{e.preventDefault();const data={name:$("cName").value.trim(),phone:$("cPhone").value.trim(),gender:$("cGender").value,address:$("cAddress").value.trim(),createdAt:serverTimestamp()};try{await addDoc(collection(db,"customers"),data);e.target.reset();notify("گاہک محفوظ ہوگیا۔")}catch(err){notify("گاہک محفوظ نہیں ہوا: "+err.message,"err")}});
+function fillSelects(){const old=$("oCustomer").value,oldW=$("oWorker").value,oldP=$("pOrder").value,oldM=$("mCustomer").value;$("oCustomer").innerHTML='<option value="">گاہک منتخب کریں</option>';customers.forEach(c=>{const o=document.createElement("option");o.value=c.id;o.textContent=c.name+" — "+c.phone;$("oCustomer").append(o)});$("oCustomer").value=old;$("mCustomer").innerHTML="<option value=\"\">گاہک منتخب کریں</option>";customers.forEach(c=>{const m=document.createElement("option");m.value=c.id;m.textContent=c.name+" — "+c.phone;$("mCustomer").append(m)});$("mCustomer").value=oldM;$("oWorker").innerHTML='<option value="">منتخب نہیں</option>';workers.forEach(w=>{const o=document.createElement("option");o.value=w.id;o.textContent=w.name;$("oWorker").append(o)});$("oWorker").value=oldW;$("pOrder").innerHTML='<option value="">آرڈر منتخب کریں</option>';orders.filter(o=>(Number(o.total)||0)>(Number(o.received)||0)).forEach(o=>{const c=customers.find(x=>x.id===o.customerId);const op=document.createElement("option");op.value=o.id;op.textContent=(o.orderNo||o.id.slice(0,6))+" — "+(c?.name||o.customerName)+" — بقایا "+money(o.total-o.received);$("pOrder").append(op)});$("pOrder").value=oldP}
+$("orderForm").addEventListener("submit",async e=>{e.preventDefault();const c=customers.find(x=>x.id===$("oCustomer").value);if(!c){notify("درست گاہک منتخب کریں۔","err");return}const qty=Number($("oQty").value),rate=Number($("oRate").value),advance=Number($("oAdvance").value)||0,total=qty*rate;if(qty<1||rate<0||advance<0||advance>total){notify("تعداد، قیمت یا ایڈوانس درست درج کریں۔","err");return}const orderNo="AZ-"+Date.now().toString().slice(-8);const data={orderNo,customerId:c.id,customerName:c.name,customerPhone:c.phone,gender:c.gender,cloth:$("oCloth").value,qty,rate,total,received:advance,balance:total-advance,delivery:$("oDelivery").value,workerId:$("oWorker").value,workerName:workers.find(w=>w.id===$("oWorker").value)?.name||"",status:$("oStatus").value,details:$("oDetails").value.trim(),createdAt:serverTimestamp()};try{const ref=await addDoc(collection(db,"orders"),data);if(advance>0)await addDoc(collection(db,"payments"),{orderId:ref.id,orderNo,customerId:c.id,customerName:c.name,amount:advance,date:today(),method:"نقد",note:"آرڈر ایڈوانس",createdAt:serverTimestamp()});e.target.reset();$("oQty").value=1;$("oAdvance").value=0;$("oDelivery").value=today();notify("آرڈر محفوظ ہوگیا: "+orderNo);printReceipt({...data,id:ref.id})}catch(err){notify("آرڈر محفوظ نہیں ہوا: "+err.message,"err")}});
+function renderOrders(){const term=$("orderSearch").value.trim().toLowerCase();$("orderRows").innerHTML="";orders.filter(o=>(o.orderNo||"").toLowerCase().includes(term)||(o.customerName||"").toLowerCase().includes(term)).forEach(o=>{const tr=document.createElement("tr");const vals=[o.orderNo||o.id.slice(0,7),o.delivery||"",o.customerName||"",o.cloth||"",o.qty||0,money(o.total),money(o.received),money(o.balance??(o.total-o.received)),o.status||"نیا"];vals.forEach(v=>{const td=document.createElement("td");td.textContent=v;tr.append(td)});const td=document.createElement("td");const pay=document.createElement("button");pay.textContent="وصولی";pay.onclick=()=>{$("pOrder").value=o.id;$("pAmount").value=Math.max(0,(o.total||0)-(o.received||0));showPage("payments")};const status=document.createElement("button");status.textContent="حالت";status.className="secondary";status.onclick=async()=>{const s=prompt("نئی حالت: نیا، زیرِ سلائی، تیار، حوالہ کردیا",o.status||"نیا");if(!s)return;try{await updateDoc(doc(db,"orders",o.id),{status:s});notify("حالت تبدیل ہوگئی۔")}catch(e){notify(e.message,"err")}};const receipt=document.createElement("button");receipt.textContent="رسید";receipt.className="success";receipt.onclick=()=>printReceipt(o);td.append(pay,status,receipt);tr.append(td);$("orderRows").append(tr)});if(!orders.length)$("orderRows").innerHTML='<tr><td colspan="10">ابھی کوئی آرڈر موجود نہیں۔</td></tr>'}
+$("orderSearch").addEventListener("input",renderOrders);
+$("measurementForm").addEventListener("submit",async e=>{e.preventDefault();const c=customers.find(x=>x.id===$("mCustomer").value);if(!c){notify("گاہک منتخب کریں۔","err");return}const data={customerId:c.id,customerName:c.name,type:$("mType").value};
+ ["Length","Shoulder","Chest","Waist","Sleeve","Neck","Trouser","Hem"].forEach(k=>{data[k.toLowerCase()]=$("m"+k).value.trim()});data.notes=$("mNotes").value.trim();data.createdAt=serverTimestamp();try{await addDoc(collection(db,"measurements"),data);e.target.reset();notify("پیمائش محفوظ ہوگئی۔")}catch(err){notify("پیمائش محفوظ نہیں ہوئی: "+err.message,"err")}});
+function renderMeasurements(){$("measurementRows").innerHTML="";measurements.forEach(m=>{const tr=document.createElement("tr");[m.createdAt?.toDate?.().toLocaleDateString("en-GB")||"",m.customerName,m.type,m.length,m.chest,m.waist,m.sleeve].forEach(v=>{const td=document.createElement("td");td.textContent=v??"";tr.append(td)});const td=document.createElement("td");const b=document.createElement("button");b.textContent="تفصیل";b.onclick=()=>alert("کندھا: "+(m.shoulder||"-")+"\nگلا: "+(m.neck||"-")+"\nشلوار: "+(m.trouser||"-")+"\nپائنچہ: "+(m.hem||"-")+"\nنوٹ: "+(m.notes||"-"));td.append(b);tr.append(td);$("measurementRows").append(tr)})}
+$("paymentForm").addEventListener("submit",async e=>{e.preventDefault();const o=orders.find(x=>x.id===$("pOrder").value),amount=Number($("pAmount").value);if(!o||amount<=0||amount>(Number(o.total)-Number(o.received))){notify("آرڈر منتخب کریں اور بقایا رقم سے زیادہ وصولی درج نہ کریں۔","err");return}try{await addDoc(collection(db,"payments"),{orderId:o.id,orderNo:o.orderNo,customerId:o.customerId,customerName:o.customerName,amount,date:$("pDate").value||today(),method:$("pMethod").value,note:$("pNote").value.trim(),createdAt:serverTimestamp()});await updateDoc(doc(db,"orders",o.id),{received:Number(o.received||0)+amount,balance:Number(o.total)-Number(o.received||0)-amount});e.target.reset();$("pDate").value=today();notify("ادائیگی محفوظ ہوگئی۔")}catch(err){notify("ادائیگی محفوظ نہیں ہوئی: "+err.message,"err")}});
+function renderPayments(){$("paymentRows").innerHTML="";payments.forEach(p=>{const tr=document.createElement("tr");[p.date,p.orderNo,p.customerName,money(p.amount),p.method,p.note||""].forEach(v=>{const td=document.createElement("td");td.textContent=v??"";tr.append(td)});$("paymentRows").append(tr)})}
+$("expenseForm").addEventListener("submit",async e=>{e.preventDefault();try{await addDoc(collection(db,"expenses"),{title:$("eTitle").value.trim(),amount:Number($("eAmount").value),date:$("eDate").value,note:$("eNote").value.trim(),createdAt:serverTimestamp()});e.target.reset();$("eDate").value=today();notify("اخراجات محفوظ ہوگئے۔")}catch(err){notify(err.message,"err")}});
+function renderExpenses(){$("expenseRows").innerHTML="";expenses.forEach(x=>{const tr=document.createElement("tr");[x.date,x.title,money(x.amount),x.note||""].forEach(v=>{const td=document.createElement("td");td.textContent=v??"";tr.append(td)});$("expenseRows").append(tr)})}
+$("workerForm").addEventListener("submit",async e=>{e.preventDefault();try{await addDoc(collection(db,"workers"),{name:$("wName").value.trim(),phone:$("wPhone").value.trim(),skill:$("wSkill").value.trim(),createdAt:serverTimestamp()});e.target.reset();notify("کاریگر محفوظ ہوگیا۔")}catch(err){notify(err.message,"err")}});
+function renderWorkers(){$("workerRows").innerHTML="";workers.forEach(w=>{const tr=document.createElement("tr");[w.name,w.phone||"",w.skill||""].forEach(v=>{const td=document.createElement("td");td.textContent=v;tr.append(td)});$("workerRows").append(tr)})}
+function stats(){const balance=orders.reduce((s,o)=>s+Math.max(0,Number(o.total||0)-Number(o.received||0)),0);$("statCustomers").textContent=customers.length;$("statOrders").textContent=orders.length;$("statPending").textContent=orders.filter(o=>!["تیار","حوالہ کردیا"].includes(o.status)).length;$("statBalance").textContent=money(balance);$("statCompleted").textContent=orders.filter(o=>o.status==="حوالہ کردیا").length;const t=today();$("todayIncome").textContent=money(payments.filter(p=>p.date===t).reduce((s,p)=>s+Number(p.amount||0),0));$("todayExpense").textContent=money(expenses.filter(x=>x.date===t).reduce((s,x)=>s+Number(x.amount||0),0))}
+function renderRecent(){$("recentOrders").innerHTML="";orders.slice(0,8).forEach(o=>{const tr=document.createElement("tr");[o.orderNo,o.customerName,o.cloth,money(o.total),money(o.balance),o.status].forEach(v=>{const td=document.createElement("td");td.textContent=v??"";tr.append(td)});$("recentOrders").append(tr)})}
+function printReceipt(o){const c=customers.find(x=>x.id===o.customerId);const win=window.open("","_blank","width=750,height=800");if(!win){notify("رسید پرنٹ کرنے کے لیے پاپ اپ کی اجازت دیں۔","err");return}win.document.write(`<html lang="ur" dir="rtl"><head><meta charset="UTF-8"><title>AZ Receipt</title><style>body{font-family:Arial;padding:25px;color:#111}h2{text-align:center}table{width:100%;border-collapse:collapse;margin-top:20px}td,th{border:1px solid #aaa;padding:10px;text-align:right}.center{text-align:center}</style></head><body><h2>AZ TAILOR SHOP</h2><p class="center">مردانہ اور زنانہ ٹیلرنگ</p><hr><p>رسید / آرڈر نمبر: ${esc(o.orderNo||"")}</p><p>گاہک: ${esc(o.customerName||"")}</p><p>موبائل: ${esc(o.customerPhone||c?.phone||"")}</p><p>وصولی کی تاریخ: ${esc(o.delivery||"")}</p><table><tr><th>لباس</th><th>تعداد</th><th>فی سوٹ</th><th>کل رقم</th></tr><tr><td>${esc(o.cloth||"")}</td><td>${o.qty||0}</td><td>${money(o.rate)}</td><td>${money(o.total)}</td></tr></table><p>وصول شدہ: ${money(o.received)}</p><p>بقایا: ${money(o.balance??(o.total-o.received))}</p><p>تفصیل: ${esc(o.details||"")}</p><hr><p class="center">آپ کا شکریہ</p><script>window.onload=()=>window.print()<\\/script></body></html>`);win.document.close()}
+function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+$("runReport").addEventListener("click",()=>{const from=$("rFrom").value||"0000-01-01",to=$("rTo").value||"9999-12-31";const os=orders.filter(o=>{const d=o.delivery||"";return d>=from&&d<=to});const ps=payments.filter(p=>p.date>=from&&p.date<=to);const es=expenses.filter(x=>x.date>=from&&x.date<=to);$("rSales").textContent=money(os.reduce((s,o)=>s+Number(o.total||0),0));$("rReceived").textContent=money(ps.reduce((s,p)=>s+Number(p.amount||0),0));$("rExpenses").textContent=money(es.reduce((s,x)=>s+Number(x.amount||0),0));$("rBalance").textContent=money(os.reduce((s,o)=>s+Number((o.balance ?? (o.total-o.received)) || 0),0));$("reportText").textContent=`مدت: ${from} تا ${to} | آرڈرز: ${os.length} | ادائیگیوں کی تعداد: ${ps.length} | اخراجات کی تعداد: ${es.length}`});
+$("printReport").addEventListener("click",()=>window.print());
+</script>
+</body>
+</html>
